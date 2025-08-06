@@ -1,0 +1,308 @@
+[
+    {
+      "rule_id": "rule_transfer_l1l2_20250101_001",
+      "rule_text": "Controllers must implement appropriate safeguards for data transfers to countries without adequacy decisions",
+      "applies_to_countries": [
+        "GB",
+        "US",
+        "CA"
+      ],
+      "adequacy_countries": [
+        "US",
+        "CA",
+        "CH",
+        "NZ"
+      ],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "transfer.destination_country",
+            "operator": "notIn",
+            "value": [
+              "US",
+              "CA",
+              "CH",
+              "NZ",
+              "JP",
+              "KR",
+              "IL"
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "implement_safeguards",
+          "timeframe": "before_transfer",
+          "safeguards": [
+            "SCC",
+            "BCR",
+            "Certification"
+          ]
+        }
+      },
+      "priority": 85
+    },
+    {
+      "rule_id": "rule_consent_l1_20250101_002",
+      "rule_text": "Controllers must obtain explicit consent for processing special category personal data",
+      "applies_to_countries": [
+        "GB",
+        "EU"
+      ],
+      "adequacy_countries": [],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "data.category",
+            "operator": "equal",
+            "value": "Special Category Data"
+          },
+          {
+            "fact": "processing.legal_basis",
+            "operator": "notEqual",
+            "value": "vital_interests"
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "obtain_consent",
+          "consent_type": "explicit",
+          "documentation": "required"
+        }
+      },
+      "priority": 95
+    },
+    {
+      "rule_id": "rule_access_rights_l1l2_20250101_003",
+      "rule_text": "Controllers must respond to data subject access requests within specified timeframes",
+      "applies_to_countries": [
+        "GB",
+        "EU",
+        "US",
+        "CA"
+      ],
+      "adequacy_countries": [
+        "US",
+        "CA"
+      ],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "request.type",
+            "operator": "equal",
+            "value": "Access"
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "provide_access",
+          "timeframe": "30_days",
+          "format": "electronic"
+        }
+      },
+      "priority": 75
+    },
+    {
+      "rule_id": "rule_retention_l1_20250101_004",
+      "rule_text": "Controllers must not retain personal data for longer than necessary for the specified purposes",
+      "applies_to_countries": [
+        "GB",
+        "EU"
+      ],
+      "adequacy_countries": [],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "data.retention_period",
+            "operator": "greaterThan",
+            "value": "purpose_fulfillment_date"
+          }
+        ]
+      },
+      "event": {
+        "type": "forbid",
+        "params": {
+          "action": "continued_retention",
+          "required_action": "delete_or_anonymize"
+        }
+      },
+      "priority": 80
+    },
+    {
+      "rule_id": "rule_processor_instructions_l2_20250101_005",
+      "rule_text": "Processors must only process personal data on documented instructions from the controller",
+      "applies_to_countries": [
+        "GB",
+        "EU",
+        "US",
+        "CA"
+      ],
+      "adequacy_countries": [
+        "US",
+        "CA",
+        "CH"
+      ],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Processor"
+          },
+          {
+            "fact": "processing.has_controller_instructions",
+            "operator": "equal",
+            "value": false
+          }
+        ]
+      },
+      "event": {
+        "type": "forbid",
+        "params": {
+          "action": "unauthorized_processing",
+          "required_action": "obtain_instructions"
+        }
+      },
+      "priority": 90
+    },
+    {
+      "rule_id": "rule_breach_notification_l1l2_20250101_006",
+      "rule_text": "Controllers must notify supervisory authorities of high-risk personal data breaches within 72 hours",
+      "applies_to_countries": [
+        "GB",
+        "EU"
+      ],
+      "adequacy_countries": [],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "incident.type",
+            "operator": "equal",
+            "value": "data_breach"
+          },
+          {
+            "fact": "incident.risk_level",
+            "operator": "equal",
+            "value": "high"
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "notify_authority",
+          "timeframe": "72_hours",
+          "include_details": true
+        }
+      },
+      "priority": 100
+    },
+    {
+      "rule_id": "rule_joint_controller_agreement_l2_20250101_007",
+      "rule_text": "Joint controllers must establish agreements determining respective responsibilities",
+      "applies_to_countries": [
+        "GB",
+        "EU"
+      ],
+      "adequacy_countries": [],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Joint Controller"
+          },
+          {
+            "fact": "agreement.joint_controller",
+            "operator": "equal",
+            "value": false
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "establish_agreement",
+          "content": "responsibilities_and_contacts",
+          "transparency": "data_subjects"
+        }
+      },
+      "priority": 70
+    },
+    {
+      "rule_id": "rule_marketing_consent_l1l3_20250101_008",
+      "rule_text": "Controllers must obtain specific consent for direct marketing communications",
+      "applies_to_countries": [
+        "GB",
+        "EU",
+        "CA"
+      ],
+      "adequacy_countries": [
+        "CA"
+      ],
+      "conditions": {
+        "all": [
+          {
+            "fact": "user.role",
+            "operator": "equal",
+            "value": "Controller"
+          },
+          {
+            "fact": "processing.purpose",
+            "operator": "equal",
+            "value": "Marketing"
+          },
+          {
+            "fact": "communication.channel",
+            "operator": "in",
+            "value": [
+              "email",
+              "sms",
+              "phone"
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "require",
+        "params": {
+          "action": "obtain_consent",
+          "consent_type": "opt_in",
+          "withdrawal_option": "easy"
+        }
+      },
+      "priority": 65
+    }
+  ]
+  
